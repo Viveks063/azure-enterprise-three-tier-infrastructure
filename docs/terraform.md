@@ -1,0 +1,6 @@
+# Brownfield Terraform migration
+Terraform 1.17.0, AzureRM 4.x constraint, modular network and compute configuration. Shared resource group and vault are data sources. Managed resources: VNet (1), subnets (3), NSGs (3), associations (3), NICs (3), VMs (3), secret RBAC assignment (1). OS disks represented through VM configuration.
+
+Procedure: inventory actual resources; match NIC IP configuration names, NSG rules, image and disk settings; validate HCL; use declarative import blocks; review saved plan; apply import-only plan after approval; run fresh plan. Observed initial plan: 17 imports, 0 additions, 0 changes, 0 destroys. Final plan: no changes, exit code 0. Post-migration health passed.
+
+Use `terraform init`, `terraform validate`, `terraform plan -detailed-exitcode` from the project root. Never apply an unreviewed plan. State is local; keep state and saved plans out of Git. Preserve provider lock file. Import IDs are environment-specific. This is not a greenfield deployment recipe. Existing Key Vault firewall and guest configuration are outside Terraform scope. Subnet outbound-access values differed between nested VNet and standalone subnet representations; no change was proposed, and effective policy requires separate verification.
